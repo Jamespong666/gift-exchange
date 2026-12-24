@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歲末交換禮物抽籤台</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 固定一套節慶配色，不隨深淺色主題改變（投影用） */
+:root{color-scheme:light;--red:#b0142e;--deep:#7d0b20;--blush:#ffd9d3;--card:#fff6f3;--ink:#3a0a14;--soft:#7a3441;--sun:#ffd23f;
+--title:Huninn,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blush);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;display:grid;grid-template-columns:minmax(340px,38fr) 62fr;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-family:var(--title);font-weight:400;line-height:1.15;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:12px;cursor:pointer;background:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+main :focus-visible{outline-color:var(--red)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+aside{background:var(--red);color:#fff;padding:clamp(16px,2.2vw,40px);display:flex;flex-direction:column;gap:clamp(12px,2vh,24px);height:100vh;height:100dvh;position:sticky;top:0;overflow-y:auto}
+aside header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+#evt{font-family:var(--title);font-size:clamp(20px,1.7vw,32px)}
+.tools{display:flex;gap:4px}.tools button{padding:8px 12px;background:var(--deep)}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:clamp(14px,1vw,20px)}
+ol li{border-top:4px solid var(--deep);padding-top:8px;color:#ffd0c9}
+ol li.on{border-color:var(--sun);color:#fff;font-weight:700}
+label{display:block;font-weight:700;margin-bottom:4px}
+input,textarea{width:100%;border:0;border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px;min-height:44px;font-size:16px}
+#setup{display:flex;flex-direction:column;gap:16px;flex:1}
+#names{height:clamp(150px,28vh,360px);resize:vertical;line-height:1.7}
+.hint{font-size:14px;color:#ffe3de}
+.main{background:var(--sun);color:var(--ink);font-family:var(--title);font-size:clamp(22px,2vw,38px);line-height:1.2;padding:16px;min-height:72px;width:100%;box-shadow:0 6px 0 var(--deep)}
+.main:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
+.main:disabled{opacity:1;background:#e9a7a0}
+#err{font-weight:700;background:var(--deep);padding:8px 12px;border-radius:12px}
+#stage{flex:1;display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
+#prog{font-size:clamp(16px,1.3vw,26px)}
+#show{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,1.6vh,20px)}
+#who{font-size:clamp(40px,5.2vw,104px);overflow-wrap:anywhere}
+#who.long{font-size:clamp(30px,3.2vw,64px)}
+#big{height:clamp(130px,32vh,400px);width:100%}#big svg{height:100%;max-width:100%}
+#msg{font-size:clamp(17px,1.5vw,30px);line-height:1.5;text-wrap:balance}
+#fate{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(16px,2vw,36px);width:100%;animation:flip .5s}
+#fate h2{font-size:clamp(28px,2.8vw,56px);color:var(--red);margin-bottom:8px}
+#fate p{font-size:clamp(17px,1.4vw,28px);line-height:1.5}
+@keyframes flip{from{transform:rotateY(90deg)}}
+.sub{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}.sub button{background:var(--deep);flex:1 1 auto}
+</style>
+<aside>
+  <header><h1 id="evt"></h1><div class="tools"><button id="snd" aria-pressed="true">音效開</button><button id="full">全螢幕</button></div></header>
+  <ol id="steps"><li>準備</li><li>抽禮物</li><li>命運卡</li><li>拆禮物</li></ol>
+
+  <section id="setup">
+    <div><label for="title">活動名稱</label><input id="title" maxlength="20"></div>
+    <div><label for="names">參加名單，一行一人</label><textarea id="names" spellcheck="false"></textarea>
+      <p class="hint">預設為範例名單，可直接從 Excel 整欄貼上取代。</p></div>
+    <div id="fateSet"><label for="rounds">命運卡張數（0 為不玩這一輪）</label><input id="rounds" type="number" min="0" max="40" inputmode="numeric"></div>
+    <button class="main" id="start">開始抽禮物</button>
+    <p id="err" role="alert" hidden></p>
+    <p class="hint">禮物貼好號碼後就不要再重新編號。開始後按空白鍵或簡報筆「下一頁」就能操作。</p>
+  </section>
+
+  <section id="stage" hidden>
+    <p id="prog"></p>
+    <div id="show"><h2 id="who"></h2><div id="big"></div><div id="fate" hidden><h2></h2><p></p></div><p id="msg" aria-live="polite"></p></div>
+    <button class="main" id="go"></button>
+    <div class="sub"><button id="undo">復原上一步</button><button id="alt"></button><button id="reset">重新開始</button></div>
+  </section>
+</aside>
+
+<style>
+main{padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:16px;height:100vh;height:100dvh}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.top h2{font-size:clamp(22px,2vw,38px)}
+.top button{background:var(--red);color:#fff}
+#wall{flex:1;min-height:0;display:grid;gap:clamp(6px,.8vw,16px);grid-auto-rows:minmax(0,1fr)}
+.t{position:relative;padding:4px;display:flex;flex-direction:column;align-items:center;border-radius:16px;min-height:0;cursor:default;transition:background .2s;container-type:size}
+.t svg{flex:1;min-height:0;width:100%}
+.t b{display:block;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,17cqh,34px);line-height:1.35;min-height:1.35em}
+.t small{display:block;font-size:clamp(13px,11cqh,22px);line-height:1.35;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.t.has{background:var(--card)}
+.t.hit{background:var(--sun)}
+.t.pick{cursor:pointer;box-shadow:inset 0 0 0 4px var(--red)}
+.t.pick:hover{background:#fff}
+.t.lock::after{content:"護身符";position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:13px;line-height:1.5;padding:0 8px;border-radius:8px}
+#map{background:var(--card);border-radius:16px;padding:16px;overflow:auto;flex:1;columns:3 180px}
+#map p{break-inside:avoid;padding:4px 0;border-bottom:1px solid #f0c3bb;font-variant-numeric:tabular-nums}
+#map b{display:inline-block;width:3em;color:var(--red)}
+.bit{position:fixed;top:-24px;width:12px;height:20px;pointer-events:none;animation:fall 3.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+@media(max-width:860px){html,body{height:auto}body{display:block}aside,main{height:auto;position:static}#show{min-height:46vh}#wall{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;grid-auto-rows:124px}.t b{font-size:15px}#names{height:170px}}
+</style>
+<main>
+  <div class="top"><h2 id="wt"></h2><div><button id="mapb">送禮人對照表</button> <button id="shuf">重新編號</button><button id="copy" hidden>複製結果</button></div></div>
+  <div id="wall"></div>
+  <div id="map" hidden></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='gift-exchange-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 亂數與洗牌
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const pick=a=>a[rnd(a.length)];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// 命運卡環節開關：改成 true 即恢復設定欄位、步驟與翻卡流程
+const FATE=false;
+const CARDS={
+  swap:{t:'指定交換',d:'選一個人，和他交換禮物。',need:1},
+  rand:{t:'緣分交換',d:'對象由系統決定，抽到誰就和誰換。',need:0,go:'抽出交換對象'},
+  drift:{t:'全體漂流',d:'所有人的禮物往下傳給名單的下一位，有護身符的人不動。',need:0,go:'開始漂流'},
+  pair:{t:'我來作主',d:'指定另外兩個人，讓他們互相交換。',need:2},
+  shield:{t:'護身符',d:'手上的禮物鎖定，之後誰都換不走。',need:0,go:'收下護身符'},
+  thanks:{t:'感謝時刻',d:'說一件今年最想感謝現場同事的事，禮物不變。',need:0,go:'說完了，掌聲'}
+};
+const SAMPLE=['小安','阿哲','佩珊','Kevin','雅婷','志豪','Emily','阿凱','怡君','大維','思穎','柏翰'];
+let S,hist=[],ui={mode:'idle',sel:[],hit:[],msg:'',roll:null},timer=0,sound=true,ac,armed=0;
+
+const fresh=()=>({title:'歲末交換禮物',people:[...SAMPLE],num:{},rounds:5,phase:'setup',order:[],plan:{},hold:{},drawn:0,turns:[],deck:[],fate:null,locked:[],shown:[],opened:false,reveal:false});
+const nums=()=>Object.values(S.num).sort((a,b)=>a-b);
+const giver=g=>S.people.find(p=>S.num[p]===+g);
+const giftOf=p=>+Object.keys(S.hold).find(g=>S.hold[g]===p);
+const ok=s=>s&&Array.isArray(s.people)&&s.num&&s.hold&&s.phase;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mark=()=>{hist.push(JSON.stringify(S));if(hist.length>100)hist.shift()};
+
+// 沿用既有號碼，只替新名字補號，已貼好的標籤不會失效
+function number(all){
+  const old=all?{}:S.num,n={};S.people.forEach(p=>{if(old[p])n[p]=old[p]});
+  const used=new Set(Object.values(n)),max=Math.max(S.people.length,...used,0);
+  const free=mix(Array.from({length:max},(_,i)=>i+1).filter(i=>!used.has(i)&&(used.size||i<=S.people.length)));
+  S.people.forEach(p=>{if(!n[p])n[p]=free.pop()});S.num=n;
+}
+function readForm(){
+  const list=$('names').value.split(/[\n\r\t,，、;；]+/).map(s=>s.trim()).filter(Boolean);
+  const dup=[...new Set(list.filter((p,i)=>list.indexOf(p)!==i))];
+  S.title=$('title').value.trim()||'歲末交換禮物';
+  let e='';
+  if(dup.length)e=`名單有重複：${dup.join('、')}。同名請加註部門或編號。`;
+  else if(list.length<3)e='至少要 3 個人才能交換。';
+  else if(list.length>60)e='名單超過 60 人，投影會看不清楚，請分組進行。';
+  if(!e){S.people=list;number();S.rounds=!FATE?0:Math.max(0,Math.min(list.length,parseInt($('rounds').value)||0));$('rounds').value=S.rounds}
+  $('err').hidden=!e;$('err').textContent=e;save();return !e;
+}
+// 隨機配對，直到沒有人抽到自己準備的禮物
+function deal(){
+  let g;do g=mix(S.people);while(g.some((p,i)=>p===S.people[i]));
+  S.plan={};S.people.forEach((p,i)=>S.plan[p]=S.num[g[i]]);S.order=mix(S.people);
+}
+
+const PAPER=[['#e8506a','#b92f49','#ffd23f'],['#ffb52e','#d98a00','#b0142e'],['#2f7fc1','#1d5a91','#fff'],['#f7f0e6','#d8c7b4','#b0142e'],['#7b4bb3','#573083','#ffd9d3'],['#f27a3d','#c2551d','#fff']];
+function box(n,open){
+  const [c,d,r]=PAPER[(n-1)%6],k=(n-1)%3,Y=[74,92,110],X=[16,30,86,100];
+  const pat=k===0?X.flatMap((x,i)=>Y.map((y,j)=>`<circle cx="${x+(j%2)*4-2}" cy="${y}" r="2.6"/>`)).join('')
+    :k===1?[13,23,33,83,93,103].map(x=>`<path d="M${x} 62h3v62h-3z"/>`).join(''):Y.map(y=>`<path d="M10 ${y}h100v3H10z"/>`).join('');
+  const lid=open?'translate(-6 -16) rotate(-13 60 50)':'';
+  return `<svg viewBox="${open?'0 -16 120 150':'0 0 120 134'}" aria-hidden="true"><ellipse cx="60" cy="126" rx="56" ry="6" fill="#3a0a14" opacity=".16"/>
+<path d="M10 58h100v62a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="${c}"/><g fill="${r}" opacity=".5">${pat}</g><path d="M92 58h18v62a4 4 0 0 1-4 4H92z" fill="${d}" opacity=".45"/><path d="M53 58h14v66H53z" fill="${r}"/>
+<g transform="${lid}"><rect x="5" y="42" width="110" height="19" rx="4" fill="${c}"/><path d="M5 56h110v1a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="${d}"/><path d="M53 42h14v19H53z" fill="${r}"/>
+<path d="M60 42C44 44 26 36 28 22 30 8 52 16 60 42zM60 42c16 2 34-6 32-20C90 8 68 16 60 42z" fill="${r}" stroke="${d}" stroke-width="2"/><circle cx="60" cy="40" r="6.5" fill="${r}" stroke="${d}" stroke-width="2"/></g>
+<circle cx="60" cy="92" r="23" fill="#fff"/><text x="60" y="102" text-anchor="middle" font-size="29" font-weight="900" fill="#3a0a14" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif">${n}</text></svg>`;
+}
+
+function beep(f,len=.05,v=.08){
+  if(!sound)return;
+  try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+len);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+len)}catch{}
+}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35,.12),i*90));
+
+// 滾動效果：ms 為 0 時持續滾動，直到按停
+function roll(list,ms,show,done){
+  clearTimeout(timer);const t0=Date.now();let last;
+  const step=()=>{
+    const el=Date.now()-t0;
+    if(ms&&(calm||el>=ms))return done();
+    let v=pick(list);if(list.length>1)while(v===last)v=pick(list);last=v;
+    if(!calm)show(v);beep(420+rnd(200));
+    timer=setTimeout(step,ms?60+170*(el/ms)**2:75);
+  };step();
+}
+const set=o=>{Object.assign(ui,o);draw()};
+const flash=v=>{const w=$('who');w.textContent=v;w.className=[...v].length>5?'long':''};
+
+/* 抽禮物 */
+function drawGo(){
+  if(ui.mode==='idle'){
+    if(S.drawn>=S.order.length)return S.rounds?toFate():toOpen();
+    const p=S.order[S.drawn];set({mode:'busy',hit:[],msg:'',res:null});
+    roll(S.order.slice(S.drawn),1300,flash,()=>{chime();set({mode:'gift',msg:`${p}，請喊停！`});
+      const left=nums().filter(g=>!S.hold[g]);
+      roll(left,0,g=>{$('big').innerHTML=box(g);mk([g])},()=>{})});
+  }else if(ui.mode==='gift'){
+    const p=S.order[S.drawn],g=S.plan[p];ui.mode='busy';$('go').disabled=true;
+    roll(nums().filter(x=>!S.hold[x]),900,x=>{$('big').innerHTML=box(x);mk([x])},()=>{
+      mark();S.hold[g]=p;S.drawn++;save();chime();set({mode:'idle',hit:[g],res:{p,g},msg:`抽到 ${g} 號禮物`})});
+  }
+}
+const mk=l=>document.querySelectorAll('.t').forEach(t=>t.classList.toggle('hit',l.includes(+t.dataset.g)));
+function drawRest(){mark();while(S.drawn<S.order.length){const p=S.order[S.drawn++];S.hold[S.plan[p]]=p}save();chime();set({mode:'idle',hit:[],res:null,msg:'全部抽完，看看牆上自己的號碼'})}
+
+/* 命運卡 */
+function toFate(){mark();S.phase='fate';S.turns=[];S.deck=[];S.fate=null;S.locked=[];save();set({mode:'idle',hit:[],sel:[],res:null,msg:'禮物先別拿走，結果還會變'})}
+const free=()=>S.people.filter(p=>p!==S.fate.who&&!S.locked.includes(p));
+function fateGo(){
+  if(ui.mode!=='idle')return;
+  if(S.fate){const c=CARDS[S.fate.card];return c.need?0:play()}
+  if(S.turns.length>=S.rounds)return toOpen();
+  const left=S.people.filter(p=>!S.turns.includes(p)),p=pick(left);
+  set({mode:'busy',hit:[],sel:[],msg:''});
+  roll(left,1300,flash,()=>{mark();if(!S.deck.length)S.deck=mix(Object.keys(CARDS));S.fate={who:p,card:S.deck.pop()};save();chime();set({mode:'idle',hit:[giftOf(p)]})});
+}
+function swap(a,b){const x=giftOf(a),y=giftOf(b);S.hold[x]=b;S.hold[y]=a;return[x,y]}
+function endCard(hit,msg){S.turns.push(S.fate.who);S.fate=null;save();chime();set({mode:'idle',sel:[],hit,msg})}
+function play(){
+  const{who,card}=S.fate;
+  if(card==='rand'){
+    const f=free();if(!f.length)return skip();
+    set({mode:'busy'});const q=pick(f);
+    return roll(f,1500,v=>mk([giftOf(who),giftOf(v)]),()=>{mark();endCard(swap(who,q),`${who} 和 ${q} 交換`)});
+  }
+  mark();
+  if(card==='drift'){
+    const l=S.people.filter(p=>!S.locked.includes(p)),g=l.map(giftOf);l.forEach((p,i)=>S.hold[g[(i+l.length-1)%l.length]]=p);
+    return endCard(g,'禮物全部往下傳一位');
+  }
+  if(card==='shield'){S.locked.push(who);return endCard([giftOf(who)],`${who} 的禮物鎖定了`)}
+  endCard([],`謝謝 ${who}`);
+}
+function skip(){mark();endCard([],'這張卡略過')}
+function tile(g){
+  if(S.phase==='open'&&S.opened){if(!S.reveal)return;S.shown=S.shown.includes(g)?S.shown.filter(x=>x!==g):[...S.shown,g];save();beep(700,.2);return draw()}
+  if(S.phase!=='fate'||!S.fate||ui.mode!=='idle')return;
+  const c=CARDS[S.fate.card],p=S.hold[g];if(!c.need||!free().includes(p))return;
+  ui.sel=ui.sel.includes(p)?ui.sel.filter(x=>x!==p):[...ui.sel,p];
+  if(ui.sel.length<c.need)return draw();
+  const[a,b]=c.need===1?[S.fate.who,ui.sel[0]]:ui.sel;mark();endCard(swap(a,b),`${a} 和 ${b} 交換`);
+}
+
+/* 拆禮物：先把換回自己禮物的人換開 */
+function toOpen(){
+  mark();const notes=[];
+  S.people.forEach(p=>{if(S.num[p]!==giftOf(p))return;
+    const o=S.people.filter(q=>q!==p),u=o.filter(q=>!S.locked.includes(q)),q=pick(u.length?u:o);swap(p,q);notes.push(`${p} 換回自己的禮物，已和 ${q} 對調`)});
+  S.phase='open';S.shown=[];S.opened=S.reveal=false;S.fate=null;save();
+  set({mode:'idle',hit:[],sel:[],msg:notes.join('；')||'依照牆上的號碼領取禮物，先不要拆'});
+}
+function openGo(){
+  if(ui.mode!=='idle')return;
+  if(S.opened){if(!S.reveal)return;mark();S.shown=nums();save();chime();return set({msg:'謝謝每一位用心準備的人'})}
+  set({mode:'busy',msg:'大家一起倒數'});let n=3;
+  const tick=()=>{if(n){flash(String(n--));beep(440,.3,.14);timer=setTimeout(tick,1000)}else{mark();S.opened=true;save();chime();confetti();set({mode:'idle',msg:'看看今年收到什麼'})}};tick();
+}
+// 是否公開送禮人由主持人現場決定，預設不公開
+function toggleReveal(){mark();S.reveal=!S.reveal;S.shown=[];save();set({msg:S.reveal?'猜猜是誰送的？點禮物盒揭曉':'看看今年收到什麼'})}
+function confetti(){if(calm)return;const c=['#ffd23f','#fff','#e8506a','#2f7fc1','#f27a3d'];
+  for(let i=0;i<70;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${rnd(100)}vw;background:${pick(c)};animation-delay:${rnd(900)}ms`;document.body.append(b);setTimeout(()=>b.remove(),4600)}}
+
+function draw(){
+  const ph=S.phase,set0=ph==='setup',n=S.people.length,busy=ui.mode==='busy';
+  $('evt').textContent=S.title;$('setup').hidden=!set0;$('stage').hidden=set0;
+  [...$('steps').children].forEach((l,i)=>{l.className=['setup','draw','fate','open'][i]===ph?'on':''});
+  $('mapb').hidden=$('shuf').hidden=!set0;$('copy').hidden=!(ph==='open'&&S.opened);
+  if(!set0){$('map').hidden=true;$('wall').hidden=false}
+  $('wt').textContent=set0?`${n} 份禮物，號碼已配好`:ph==='open'&&S.reveal?'點禮物盒看送禮人':'禮物牆';
+  // 依人數與版面比例決定欄數
+  const w=$('wall'),W=w.clientWidth,H=w.clientHeight,size=c=>Math.min(W/c,.85*H/Math.ceil(n/c));let cols=3;for(let c=4;c<=n;c++)if(size(c)>=size(cols)*.97)cols=c;w.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  const f=ph==='fate'&&S.fate&&ui.mode==='idle'&&CARDS[S.fate.card].need?free():[];
+  w.innerHTML=nums().map(g=>{const p=S.hold[g],op=ph==='open'&&S.opened,rv=op&&S.reveal,can=rv||f.includes(p);
+    return `<button class="t ${p?'has':''} ${ui.hit.includes(g)||ui.sel.includes(p)?'hit':''} ${f.includes(p)?'pick':''} ${S.locked.includes(p)&&ph==='fate'?'lock':''}" data-g="${g}" ${can?'style="cursor:pointer"':'tabindex="-1"'} aria-label="${g} 號${p?'，'+esc(p):''}">${box(g,op)}${set0?'':`<b title="${esc(p||'')}">${esc(p||'')}</b>`}${rv?`<small>${S.shown.includes(g)?'送禮人 '+esc(giver(g)):'送禮人是誰？'}</small>`:''}</button>`}).join('');
+  $('map').innerHTML=S.people.map(p=>`<p><b>${S.num[p]}</b>${esc(p)}</p>`).join('');
+  if(set0)return;
+  let go='',alt='',who='',big='',prog='';const F=$('fate');F.hidden=true;
+  if(ph==='draw'){
+    const end=S.drawn>=n;prog=end?`${n} 位都抽到了`:ui.mode==='idle'?`已抽 ${S.drawn} 位，還有 ${n-S.drawn} 位`:`第 ${S.drawn+1} 位，共 ${n} 位`;
+    who=ui.mode==='idle'?(ui.res?.p||(end?'抽完了':'準備好了嗎')):S.order[S.drawn];
+    big=ui.res?box(ui.res.g):'';
+    go=ui.mode==='gift'?'停！':busy?'抽籤中':end?(S.rounds?'進入命運卡':'準備拆禮物'):S.drawn?'抽下一位':'抽第一位';
+    alt=ui.mode==='idle'&&!end?'剩下的一次抽完':'';
+  }else if(ph==='fate'){
+    const end=S.turns.length>=S.rounds&&!S.fate;prog=end?'命運卡都翻完了':`命運卡第 ${S.turns.length+1} 張，共 ${S.rounds} 張`;
+    who=S.fate?S.fate.who:end?'大勢底定':S.turns.length?'下一位是誰':'命運還沒定';go=busy?'抽籤中':end?'準備拆禮物':'翻一張命運卡';
+    if(S.fate){const c=CARDS[S.fate.card],lack=free().length<Math.max(c.need,S.fate.card==='rand'?1:0);F.hidden=false;F.children[0].textContent=c.t;F.children[1].textContent=c.d;
+      if(!busy){go=c.need?(c.need===1?'請點選交換對象':`請點選兩個人（已選 ${ui.sel.length}）`):c.go;ui.msg=lack?'沒有可以交換的人，請略過這張':''}alt='略過這張'}
+  }else{prog=S.reveal?`已揭曉 ${S.shown.length} 位送禮人，共 ${n} 位`:S.opened?`${n} 份禮物都有主人了`:'最後一步';who=S.opened?'拆禮物！':'找到你的號碼';go=busy?'倒數中':S.opened?'全部揭曉':'倒數拆禮物';alt=S.opened?(S.reveal?'收起送禮人':'揭曉送禮人'):''}
+  $('prog').textContent=prog;flash(who);$('big').innerHTML=big;$('big').hidden=ph!=='draw'||(ui.mode==='idle'&&!ui.res);
+  $('msg').textContent=ui.msg;$('go').textContent=go;
+  $('go').disabled=busy||(ph==='fate'&&!!S.fate&&!!CARDS[S.fate.card].need)||(ph==='open'&&S.opened&&(!S.reveal||S.shown.length>=n));$('go').hidden=ph==='open'&&S.opened&&!S.reveal;
+  $('alt').textContent=alt;$('alt').hidden=!alt;$('alt').disabled=busy;$('undo').disabled=!hist.length||ui.mode!=='idle';$('reset').disabled=ui.mode!=='idle';
+}
+const form=()=>{$('title').value=S.title;$('names').value=S.people.join('\n');$('rounds').value=S.rounds};
+
+$('go').onclick=()=>S.phase==='draw'?drawGo():S.phase==='fate'?fateGo():openGo();
+$('alt').onclick=()=>S.phase==='draw'?drawRest():S.phase==='open'?toggleReveal():skip();
+$('wall').onclick=e=>{const t=e.target.closest('.t');if(t)tile(+t.dataset.g)};
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();if(S.phase==='setup')form();set({mode:'idle',sel:[],hit:[],res:null,msg:'已復原'})};
+$('reset').onclick=()=>{const b=$('reset');if(Date.now()-armed>4000){armed=Date.now();b.textContent='再按一次確認';setTimeout(()=>b.textContent='重新開始',4000);return}
+  armed=0;b.textContent='重新開始';mark();Object.assign(S,{phase:'setup',hold:{},drawn:0,turns:[],deck:[],fate:null,locked:[],shown:[],opened:false,reveal:false});save();form();set({mode:'idle',hit:[],sel:[],res:null,msg:''})};
+$('start').onclick=()=>{if(!readForm())return draw();mark();deal();S.hold={};S.drawn=0;S.locked=[];S.phase='draw';save();set({mode:'idle',hit:[],sel:[],res:null,msg:'被抽到的人喊停，號碼就是你的禮物'});$('go').focus()};
+['title','names','rounds'].forEach(i=>$(i).onchange=()=>{readForm();draw()});
+$('shuf').onclick=()=>{if(readForm()){number(true);save()}draw()};
+$('mapb').onclick=()=>{const m=$('map');m.hidden=!m.hidden;$('wall').hidden=!m.hidden;$('mapb').textContent=m.hidden?'送禮人對照表':'收起對照表';draw()};
+$('copy').onclick=async()=>{const v=S.reveal,t='禮物號碼\t收禮人'+(v?'\t送禮人':'')+'\n'+nums().map(g=>`${g}\t${S.hold[g]}`+(v?`\t${giver(g)}`:'')).join('\n');let r='已複製';try{await navigator.clipboard.writeText(t)}catch{r='無法複製'}$('copy').textContent=r;setTimeout(()=>$('copy').textContent='複製結果',2000)};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'音效開':'音效關';$('snd').setAttribute('aria-pressed',sound)};
+$('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent='請按 F11'}};
+addEventListener('keydown',e=>{
+  if(S.phase==='setup'||e.repeat||!['Space','PageDown','ArrowRight'].includes(e.code))return;
+  if(e.code==='Space'&&e.target.closest?.('button'))return;
+  e.preventDefault();$('go').click()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.mode==='idle')draw()},150)});
+
+const boot=d=>{let s=d?.S;if(!ok(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  S=ok(s)?Object.assign(fresh(),s):fresh();if(!FATE){S.rounds=0;S.fate=null;S.locked=[];if(S.phase==='fate')S.phase='draw'}
+  $('fateSet').hidden=$('steps').children[2].hidden=!FATE;$('steps').style.gridTemplateColumns=`repeat(${FATE?4:3},1fr)`;
+  if(!Object.keys(S.num).length)number(true);form();
+  if(S.phase==='setup'&&typeof d?.names==='string'){$('names').value=d.names;readForm()}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,names:S.phase==='setup'?$('names').value:null}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body></html>
