@@ -89,6 +89,9 @@ main{padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:16px;he
 .t.pick:hover{background:#fff}
 .t.lock::after{content:"護身符";position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:13px;line-height:1.5;padding:0 8px;border-radius:8px}
 #map{background:var(--card);border-radius:16px;padding:16px;overflow:auto;flex:1;columns:3 180px}
+#io{background:var(--card);border-radius:16px;padding:clamp(16px,2vw,32px);flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}#io label{margin:0;font-size:20px}
+#iot{flex:1;min-height:200px;resize:none;border:2px solid #d99a90;line-height:1.7;font-variant-numeric:tabular-nums}
+#iom{font-weight:700;color:var(--red);min-height:1.6em}#io button{background:var(--red);color:#fff;margin-bottom:4px}
 #map p{break-inside:avoid;padding:4px 0;border-bottom:1px solid #f0c3bb;font-variant-numeric:tabular-nums}
 #map b{display:inline-block;width:3em;color:var(--red)}
 .bit{position:fixed;top:-24px;width:12px;height:20px;pointer-events:none;animation:fall 3.4s ease-in forwards}
@@ -96,9 +99,16 @@ main{padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:16px;he
 @media(max-width:860px){html,body{height:auto}body{display:block}aside,main{height:auto;position:static}#show{min-height:46vh}#wall{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;grid-auto-rows:124px}.t b{font-size:15px}#names{height:170px}}
 </style>
 <main>
-  <div class="top"><h2 id="wt"></h2><div><button id="mapb">送禮人對照表</button> <button id="shuf">重新編號</button><button id="copy" hidden>複製結果</button></div></div>
+  <div class="top"><h2 id="wt"></h2><div><button id="mapb">送禮人對照表</button> <button id="iob">匯出／匯入配號</button> <button id="shuf">重新編號</button><button id="copy" hidden>複製結果</button></div></div>
   <div id="wall"></div>
   <div id="map" hidden></div>
+  <section id="io" hidden>
+    <label for="iot">號碼與送禮人，一行一筆</label>
+    <p id="ioh">換電腦時：在原電腦按「複製配號」，到新電腦開啟這裡，清空後貼上，再按「匯入這份配號」。內容含送禮人，投影前請收起。</p>
+    <textarea id="iot" spellcheck="false" aria-describedby="ioh iom"></textarea>
+    <p id="iom" role="status"></p>
+    <div><button id="ioc">複製配號</button> <button id="ioi">匯入這份配號</button> <button id="iou" hidden>還原成匯入前</button></div>
+  </section>
 </main>
 
 <script>
@@ -122,7 +132,7 @@ const CARDS={
   thanks:{t:'感謝時刻',d:'說一件今年最想感謝現場同事的事，禮物不變。',need:0,go:'說完了，掌聲'}
 };
 const SAMPLE=['小安','阿哲','佩珊','Kevin','雅婷','志豪','Emily','阿凱','怡君','大維','思穎','柏翰'];
-let S,hist=[],ui={mode:'idle',sel:[],hit:[],msg:'',roll:null},timer=0,sound=true,ac,armed=0;
+let S,hist=[],ui={mode:'idle',sel:[],hit:[],msg:'',roll:null},timer=0,sound=true,ac,armed=0,view='wall';
 
 const fresh=()=>({title:'歲末交換禮物',people:[...SAMPLE],num:{},rounds:5,phase:'setup',order:[],plan:{},hold:{},drawn:0,turns:[],deck:[],fate:null,locked:[],shown:[],opened:false,reveal:false});
 const nums=()=>Object.values(S.num).sort((a,b)=>a-b);
@@ -267,8 +277,10 @@ function draw(){
   const ph=S.phase,set0=ph==='setup',n=S.people.length,busy=ui.mode==='busy';
   $('evt').textContent=S.title;$('setup').hidden=!set0;$('stage').hidden=set0;
   [...$('steps').children].forEach((l,i)=>{l.className=['setup','draw','fate','open'][i]===ph?'on':''});
-  $('mapb').hidden=$('shuf').hidden=!set0;$('copy').hidden=!(ph==='open'&&S.opened);
-  if(!set0){$('map').hidden=true;$('wall').hidden=false}
+  $('mapb').hidden=$('shuf').hidden=$('iob').hidden=!set0;$('copy').hidden=!(ph==='open'&&S.opened);
+  if(!set0)view='wall';
+  for(const v of['wall','map','io'])$(v).hidden=v!==view;
+  $('mapb').textContent=view==='map'?'收起對照表':'送禮人對照表';$('iob').textContent=view==='io'?'收起匯出／匯入':'匯出／匯入配號';
   $('wt').textContent=set0?`${n} 份禮物，號碼已配好`:ph==='open'&&S.reveal?'點禮物盒看送禮人':'禮物牆';
   // 依人數與版面比例決定欄數
   const w=$('wall'),W=w.clientWidth,H=w.clientHeight,size=c=>Math.min(W/c,.85*H/Math.ceil(n/c));let cols=3;for(let c=4;c<=n;c++)if(size(c)>=size(cols)*.97)cols=c;w.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
@@ -304,9 +316,32 @@ $('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();if
 $('reset').onclick=()=>{const b=$('reset');if(Date.now()-armed>4000){armed=Date.now();b.textContent='再按一次確認';setTimeout(()=>b.textContent='重新開始',4000);return}
   armed=0;b.textContent='重新開始';mark();Object.assign(S,{phase:'setup',hold:{},drawn:0,turns:[],deck:[],fate:null,locked:[],shown:[],opened:false,reveal:false});save();form();set({mode:'idle',hit:[],sel:[],res:null,msg:''})};
 $('start').onclick=()=>{if(!readForm())return draw();mark();deal();S.hold={};S.drawn=0;S.locked=[];S.phase='draw';save();set({mode:'idle',hit:[],sel:[],res:null,msg:'被抽到的人喊停，號碼就是你的禮物'});$('go').focus()};
-['title','names','rounds'].forEach(i=>$(i).onchange=()=>{readForm();draw()});
-$('shuf').onclick=()=>{if(readForm()){number(true);save()}draw()};
-$('mapb').onclick=()=>{const m=$('map');m.hidden=!m.hidden;$('wall').hidden=!m.hidden;$('mapb').textContent=m.hidden?'送禮人對照表':'收起對照表';draw()};
+['title','names','rounds'].forEach(i=>$(i).onchange=()=>{const was=ioText();readForm();draw();if(view==='io'&&ioText()!==was)ioShow(ioText(),`目前 ${S.people.length} 人`)});
+$('shuf').onclick=()=>{if(readForm()){number(true);save()}draw();if(view==='io')ioShow(ioText(),'已重新編號')};
+$('mapb').onclick=()=>{view=view==='map'?'wall':'map';draw()};
+/* 匯出／匯入配號：格式為「號碼<Tab>姓名」，可直接貼進 Excel */
+const ioText=()=>nums().map(g=>`${g}\t${giver(g)}`).join('\n');
+const ioShow=(t,m)=>{$('iot').value=t;$('iom').textContent=m;$('iou').hidden=!ioPrev};
+let ioPrev=null;
+function parseIO(t){
+  const num={},seen=new Set(),bad=m=>({e:m});
+  for(const [i,raw] of t.split(/\r?\n/).entries()){
+    const l=raw.trim();if(!l||/^號碼\s/.test(l))continue;
+    const m=l.match(/^(\d{1,2})[\s.:：]+(\S.*)$/);if(!m||+m[1]<1)return bad(`第 ${i+1} 行格式不對，應為「號碼 姓名」：${l}`);
+    const g=+m[1],p=m[2].trim();
+    if(/[\t,，、;；]/.test(p))return bad(`第 ${i+1} 行的姓名不能有逗號、頓號或分號：${p}`);
+    if(seen.has(g))return bad(`號碼 ${g} 重複了，沒有匯入。`);if(Object.hasOwn(num,p))return bad(`${p} 重複了，沒有匯入。`);
+    seen.add(g);num[p]=g;
+  }
+  const n=seen.size;return n<3||n>60?bad(`讀到 ${n} 人，需要 3 到 60 人。`):{num};
+}
+const useNum=o=>{S.num=o.num;S.people=o.people;save();form();$('err').hidden=true;draw()};
+$('iob').onclick=()=>{view=view==='io'?'wall':'io';draw();if(view==='io')ioShow(ioText(),`目前 ${S.people.length} 人`)};
+$('ioc').onclick=async()=>{const t=ioText();ioShow(t,'');let m=`已複製 ${S.people.length} 人的配號`;try{await navigator.clipboard.writeText(t)}catch{$('iot').select();m='無法自動複製，內容已選取，請按 Ctrl+C'}$('iom').textContent=m};
+$('ioi').onclick=()=>{const o=parseIO($('iot').value);if(o.e){$('iom').textContent=o.e;return}
+  const prev={num:S.num,people:S.people},people=Object.keys(o.num).sort((a,b)=>o.num[a]-o.num[b]);
+  ioPrev=prev;useNum({num:o.num,people});ioShow(ioText(),`已匯入 ${people.length} 人，號碼與原電腦相同`)};
+$('iou').onclick=()=>{const p=ioPrev;ioPrev=null;useNum(p);ioShow(ioText(),`已還原，目前 ${S.people.length} 人`)};
 $('copy').onclick=async()=>{const v=S.reveal,t='禮物號碼\t收禮人'+(v?'\t送禮人':'')+'\n'+nums().map(g=>`${g}\t${S.hold[g]}`+(v?`\t${giver(g)}`:'')).join('\n');let r='已複製';try{await navigator.clipboard.writeText(t)}catch{r='無法複製'}$('copy').textContent=r;setTimeout(()=>$('copy').textContent='複製結果',2000)};
 $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'音效開':'音效關';$('snd').setAttribute('aria-pressed',sound)};
 $('full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent='請按 F11'}};
