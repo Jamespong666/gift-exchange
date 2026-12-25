@@ -41,7 +41,7 @@ input,textarea{width:100%;border:0;border-radius:12px;background:#fff;color:var(
 #stage{flex:1;display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
 #prog{font-size:clamp(16px,1.3vw,26px)}
 #show{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,1.6vh,20px)}
-#who{font-size:clamp(40px,5.2vw,104px);overflow-wrap:anywhere}
+#who{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:900;font-size:clamp(40px,5.2vw,104px);overflow-wrap:anywhere}
 #who.long{font-size:clamp(30px,3.2vw,64px)}
 #big{height:clamp(130px,32vh,400px);width:100%}#big svg{height:100%;max-width:100%}
 #msg{font-size:clamp(17px,1.5vw,30px);line-height:1.5;text-wrap:balance}
@@ -81,8 +81,8 @@ main{padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:16px;he
 #wall{flex:1;min-height:0;display:grid;gap:clamp(6px,.8vw,16px);grid-auto-rows:minmax(0,1fr)}
 .t{position:relative;padding:4px;display:flex;flex-direction:column;align-items:center;border-radius:16px;min-height:0;cursor:default;transition:background .2s;container-type:size}
 .t svg{flex:1;min-height:0;width:100%}
-.t b{display:block;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,17cqh,34px);line-height:1.35;min-height:1.35em}
-.t small{display:block;font-size:clamp(13px,11cqh,22px);line-height:1.35;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.t b{display:block;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;font-size:clamp(13px,min(23cqh,92cqw/var(--n,3)),52px);line-height:calc(1.3*min(23cqh,30.6cqw,52px));height:calc(1.3*min(23cqh,30.6cqw,52px));min-height:0;letter-spacing:.01em}
+.t small{display:block;font-weight:700;font-size:clamp(13px,min(12cqh,13cqw),24px);line-height:1.35;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .t.has{background:var(--card)}
 .t.hit{background:var(--sun)}
 .t.pick{cursor:pointer;box-shadow:inset 0 0 0 4px var(--red)}
@@ -95,8 +95,13 @@ main{padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:16px;he
 #map p{break-inside:avoid;padding:4px 0;border-bottom:1px solid #f0c3bb;font-variant-numeric:tabular-nums}
 #map b{display:inline-block;width:3em;color:var(--red)}
 .bit{position:fixed;top:-24px;width:12px;height:20px;pointer-events:none;animation:fall 3.4s ease-in forwards}
+.t.hit.has svg{animation:hop .7s ease-out 2}
+@keyframes hop{0%,100%{transform:none}15%{transform:scale(1.1,.86)}50%{transform:translateY(-14%) scale(.95,1.07)}80%{transform:scale(1.07,.93)}}
+.t svg{transform-origin:50% 100%;overflow:visible}.lid{transform-origin:60px 50px}
+.pop .t svg{animation:hop .6s ease-out var(--d) backwards}.pop .lid{animation:lid .6s cubic-bezier(.2,1.6,.4,1) var(--d) backwards}
+@keyframes lid{0%{transform:translate(6px,16px) rotate(13deg)}45%{transform:translate(-4px,-26px) rotate(-16deg)}}
 @keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
-@media(max-width:860px){html,body{height:auto}body{display:block}aside,main{height:auto;position:static}#show{min-height:46vh}#wall{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;grid-auto-rows:124px}.t b{font-size:15px}#names{height:170px}}
+@media(max-width:860px){html,body{height:auto}body{display:block}aside,main{height:auto;position:static}#show{min-height:46vh}#wall{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;grid-auto-rows:124px}.t b{font-size:clamp(13px,92cqw/var(--n,3),22px);height:29px;line-height:29px}#names{height:170px}}
 </style>
 <main>
   <div class="top"><h2 id="wt"></h2><div><button id="mapb">送禮人對照表</button> <button id="iob">匯出／匯入配號</button> <button id="shuf">重新編號</button><button id="copy" hidden>複製結果</button></div></div>
@@ -167,16 +172,21 @@ function deal(){
 }
 
 const PAPER=[['#e8506a','#b92f49','#ffd23f'],['#ffb52e','#d98a00','#b0142e'],['#2f7fc1','#1d5a91','#fff'],['#f7f0e6','#d8c7b4','#b0142e'],['#7b4bb3','#573083','#ffd9d3'],['#f27a3d','#c2551d','#fff']];
+const INK='#3a0a14',LINE=`fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"`;
+const eye=(x,k)=>k==='o'?`<circle cx="${x}" cy="73" r="8.5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${x+(x<60?2:-2)}" cy="74" r="4.6" fill="${INK}"/><circle cx="${x+(x<60?3.6:-.4)}" cy="72" r="1.6" fill="#fff"/>`
+  :k==='^'?`<path d="M${x-7} 76q7-10 14 0" ${LINE}/>`:k==='-'?`<path d="M${x-7} 73h14" ${LINE}/>`:`<path d="M${x-5*k} 67l${10*k} 6l${-10*k} 6" ${LINE}/>`;
+const FACES=[['o','o'],['^','^'],['o','-'],[1,-1]];
+const face=n=>{const [a,b]=FACES[(n*3+Math.floor((n-1)/6))%4];return `<g>${eye(33,a)+eye(87,b)}<ellipse cx="22" cy="86" rx="5" ry="3" fill="#ff9d9d" opacity=".85"/><ellipse cx="98" cy="86" rx="5" ry="3" fill="#ff9d9d" opacity=".85"/><path d="M50 74h20q-1 13-10 13t-10-13z" fill="${INK}" stroke="#fff" stroke-width="1.5"/><path d="M54 83q6-5 12 0q-3 3-6 3t-6-3z" fill="#ff7d7d"/></g>`};
 function box(n,open){
   const [c,d,r]=PAPER[(n-1)%6],k=(n-1)%3,Y=[74,92,110],X=[16,30,86,100];
   const pat=k===0?X.flatMap((x,i)=>Y.map((y,j)=>`<circle cx="${x+(j%2)*4-2}" cy="${y}" r="2.6"/>`)).join('')
     :k===1?[13,23,33,83,93,103].map(x=>`<path d="M${x} 62h3v62h-3z"/>`).join(''):Y.map(y=>`<path d="M10 ${y}h100v3H10z"/>`).join('');
   const lid=open?'translate(-6 -16) rotate(-13 60 50)':'';
-  return `<svg viewBox="${open?'0 -16 120 150':'0 0 120 134'}" aria-hidden="true"><ellipse cx="60" cy="126" rx="56" ry="6" fill="#3a0a14" opacity=".16"/>
+  return `<svg style="--d:${(n-1)*70}ms" viewBox="${open?'0 -16 120 150':'0 0 120 134'}" aria-hidden="true"><ellipse cx="60" cy="126" rx="56" ry="6" fill="#3a0a14" opacity=".16"/>
 <path d="M10 58h100v62a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="${c}"/><g fill="${r}" opacity=".5">${pat}</g><path d="M92 58h18v62a4 4 0 0 1-4 4H92z" fill="${d}" opacity=".45"/><path d="M53 58h14v66H53z" fill="${r}"/>
-<g transform="${lid}"><rect x="5" y="42" width="110" height="19" rx="4" fill="${c}"/><path d="M5 56h110v1a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="${d}"/><path d="M53 42h14v19H53z" fill="${r}"/>
-<path d="M60 42C44 44 26 36 28 22 30 8 52 16 60 42zM60 42c16 2 34-6 32-20C90 8 68 16 60 42z" fill="${r}" stroke="${d}" stroke-width="2"/><circle cx="60" cy="40" r="6.5" fill="${r}" stroke="${d}" stroke-width="2"/></g>
-<circle cx="60" cy="92" r="23" fill="#fff"/><text x="60" y="102" text-anchor="middle" font-size="29" font-weight="900" fill="#3a0a14" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif">${n}</text></svg>`;
+<g class="lid" style="--d:${(n-1)*70}ms"><g transform="${lid}"><rect x="5" y="42" width="110" height="19" rx="4" fill="${c}"/><path d="M5 56h110v1a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="${d}"/><path d="M53 42h14v19H53z" fill="${r}"/>
+<path d="M60 42C44 44 26 36 28 22 30 8 52 16 60 42zM60 42c16 2 34-6 32-20C90 8 68 16 60 42z" fill="${r}" stroke="${d}" stroke-width="2"/><circle cx="60" cy="40" r="6.5" fill="${r}" stroke="${d}" stroke-width="2"/></g></g>${face(n)}
+<rect x="34" y="91" width="52" height="33" rx="9" fill="#fff"/><text x="60" y="117.5" text-anchor="middle" font-size="29" font-weight="900" fill="#3a0a14" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif">${n}</text></svg>`;
 }
 
 function beep(f,len=.05,v=.08){
@@ -213,6 +223,7 @@ function drawGo(){
       mark();S.hold[g]=p;S.drawn++;save();chime();set({mode:'idle',hit:[g],res:{p,g},msg:`抽到 ${g} 號禮物`})});
   }
 }
+const len=s=>Math.max(3,[...s].reduce((a,c)=>a+(c.charCodeAt(0)<256?.62:1),0)).toFixed(2);
 const mk=l=>document.querySelectorAll('.t').forEach(t=>t.classList.toggle('hit',l.includes(+t.dataset.g)));
 function drawRest(){mark();while(S.drawn<S.order.length){const p=S.order[S.drawn++];S.hold[S.plan[p]]=p}save();chime();set({mode:'idle',hit:[],res:null,msg:'全部抽完，看看牆上自己的號碼'})}
 
@@ -266,12 +277,12 @@ function openGo(){
   if(ui.mode!=='idle')return;
   if(S.opened){if(!S.reveal)return;mark();S.shown=nums();save();chime();return set({msg:'謝謝每一位用心準備的人'})}
   set({mode:'busy',msg:'大家一起倒數'});let n=3;
-  const tick=()=>{if(n){flash(String(n--));beep(440,.3,.14);timer=setTimeout(tick,1000)}else{mark();S.opened=true;save();chime();confetti();set({mode:'idle',msg:'看看今年收到什麼'})}};tick();
+  const tick=()=>{if(n){flash(String(n--));beep(440,.3,.14);timer=setTimeout(tick,1000)}else{mark();S.opened=true;save();confetti();nums().forEach((_,i)=>setTimeout(()=>beep(420+i*28,.16,.1),i*70));setTimeout(chime,nums().length*70+150);set({mode:'idle',pop:true,msg:'看看今年收到什麼'})}};tick();
 }
 // 是否公開送禮人由主持人現場決定，預設不公開
 function toggleReveal(){mark();S.reveal=!S.reveal;S.shown=[];save();set({msg:S.reveal?'猜猜是誰送的？點禮物盒揭曉':'看看今年收到什麼'})}
 function confetti(){if(calm)return;const c=['#ffd23f','#fff','#e8506a','#2f7fc1','#f27a3d'];
-  for(let i=0;i<70;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${rnd(100)}vw;background:${pick(c)};animation-delay:${rnd(900)}ms`;document.body.append(b);setTimeout(()=>b.remove(),4600)}}
+  for(let i=0;i<220;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${rnd(100)}vw;background:${pick(c)};animation-delay:${rnd(3200)}ms;width:${8+rnd(9)}px;height:${12+rnd(14)}px`;document.body.append(b);setTimeout(()=>b.remove(),7000)}}
 
 function draw(){
   const ph=S.phase,set0=ph==='setup',n=S.people.length,busy=ui.mode==='busy';
@@ -285,8 +296,8 @@ function draw(){
   // 依人數與版面比例決定欄數
   const w=$('wall'),W=w.clientWidth,H=w.clientHeight,size=c=>Math.min(W/c,.85*H/Math.ceil(n/c));let cols=3;for(let c=4;c<=n;c++)if(size(c)>=size(cols)*.97)cols=c;w.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
   const f=ph==='fate'&&S.fate&&ui.mode==='idle'&&CARDS[S.fate.card].need?free():[];
-  w.innerHTML=nums().map(g=>{const p=S.hold[g],op=ph==='open'&&S.opened,rv=op&&S.reveal,can=rv||f.includes(p);
-    return `<button class="t ${p?'has':''} ${ui.hit.includes(g)||ui.sel.includes(p)?'hit':''} ${f.includes(p)?'pick':''} ${S.locked.includes(p)&&ph==='fate'?'lock':''}" data-g="${g}" ${can?'style="cursor:pointer"':'tabindex="-1"'} aria-label="${g} 號${p?'，'+esc(p):''}">${box(g,op)}${set0?'':`<b title="${esc(p||'')}">${esc(p||'')}</b>`}${rv?`<small>${S.shown.includes(g)?'送禮人 '+esc(giver(g)):'送禮人是誰？'}</small>`:''}</button>`}).join('');
+  w.classList.toggle('pop',!!ui.pop);ui.pop=false;w.innerHTML=nums().map(g=>{const p=S.hold[g],op=ph==='open'&&S.opened,rv=op&&S.reveal,can=rv||f.includes(p);
+    return `<button class="t ${p?'has':''} ${ui.hit.includes(g)||ui.sel.includes(p)?'hit':''} ${f.includes(p)?'pick':''} ${S.locked.includes(p)&&ph==='fate'?'lock':''}" data-g="${g}" ${can?'style="cursor:pointer"':'tabindex="-1"'} aria-label="${g} 號${p?'，'+esc(p):''}">${box(g,op)}${set0?'':`<b style="--n:${len(p||'')}" title="${esc(p||'')}">${esc(p||'')}</b>`}${rv?`<small>${S.shown.includes(g)?'送禮人 '+esc(giver(g)):'送禮人是誰？'}</small>`:''}</button>`}).join('');
   $('map').innerHTML=S.people.map(p=>`<p><b>${S.num[p]}</b>${esc(p)}</p>`).join('');
   if(set0)return;
   let go='',alt='',who='',big='',prog='';const F=$('fate');F.hidden=true;
