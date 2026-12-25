@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
 /* 固定一套節慶配色，不隨深淺色主題改變（投影用） */
-:root{color-scheme:light;--red:#b0142e;--deep:#7d0b20;--blush:#ffd9d3;--card:#fff6f3;--ink:#3a0a14;--soft:#7a3441;--sun:#ffd23f;
+:root{color-scheme:light;--red:#17305e;--deep:#0c1c3d;--blush:#cde2f5;--card:#fff;--ink:#0f2140;--soft:#3a5480;--sun:#ffd23f;--dim:#b9cdea;--hint:#d6e4f7;--off:#93a9ca;--line:#a9c4e0;--p4:#f7f0e6;--p4d:#d8c7b4;--p4r:#b0142e;
 --title:Huninn,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -27,16 +27,16 @@ aside header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify
 #evt{font-family:var(--title);font-size:clamp(20px,1.7vw,32px)}
 .tools{display:flex;gap:4px}.tools button{padding:8px 12px;background:var(--deep)}
 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:clamp(14px,1vw,20px)}
-ol li{border-top:4px solid var(--deep);padding-top:8px;color:#ffd0c9}
+ol li{border-top:4px solid var(--deep);padding-top:8px;color:var(--dim)}
 ol li.on{border-color:var(--sun);color:#fff;font-weight:700}
 label{display:block;font-weight:700;margin-bottom:4px}
 input,textarea{width:100%;border:0;border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px;min-height:44px;font-size:16px}
 #setup{display:flex;flex-direction:column;gap:16px;flex:1}
 #names{height:clamp(150px,28vh,360px);resize:vertical;line-height:1.7}
-.hint{font-size:14px;color:#ffe3de}
+.hint{font-size:14px;color:var(--hint)}
 .main{background:var(--sun);color:var(--ink);font-family:var(--title);font-size:clamp(22px,2vw,38px);line-height:1.2;padding:16px;min-height:72px;width:100%;box-shadow:0 6px 0 var(--deep)}
 .main:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
-.main:disabled{opacity:1;background:#e9a7a0}
+.main:disabled{opacity:1;background:var(--off)}
 #err{font-weight:700;background:var(--deep);padding:8px 12px;border-radius:12px}
 #stage{flex:1;display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
 #prog{font-size:clamp(16px,1.3vw,26px)}
@@ -90,9 +90,9 @@ main{padding:clamp(16px,2vw,36px);display:flex;flex-direction:column;gap:16px;he
 .t.lock::after{content:"護身符";position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:13px;line-height:1.5;padding:0 8px;border-radius:8px}
 #map{background:var(--card);border-radius:16px;padding:16px;overflow:auto;flex:1;columns:3 180px}
 #io{background:var(--card);border-radius:16px;padding:clamp(16px,2vw,32px);flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}#io label{margin:0;font-size:20px}
-#iot{flex:1;min-height:200px;resize:none;border:2px solid #d99a90;line-height:1.7;font-variant-numeric:tabular-nums}
+#iot{flex:1;min-height:200px;resize:none;border:2px solid var(--line);line-height:1.7;font-variant-numeric:tabular-nums}
 #iom{font-weight:700;color:var(--red);min-height:1.6em}#io button{background:var(--red);color:#fff;margin-bottom:4px}
-#map p{break-inside:avoid;padding:4px 0;border-bottom:1px solid #f0c3bb;font-variant-numeric:tabular-nums}
+#map p{break-inside:avoid;padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 #map b{display:inline-block;width:3em;color:var(--red)}
 .bit{position:fixed;top:-24px;width:12px;height:20px;pointer-events:none;animation:fall 3.4s ease-in forwards}
 .t.hit.has svg{animation:hop .7s ease-out 2}
@@ -171,7 +171,7 @@ function deal(){
   S.plan={};S.people.forEach((p,i)=>S.plan[p]=S.num[g[i]]);S.order=mix(S.people);
 }
 
-const PAPER=[['#e8506a','#b92f49','#ffd23f'],['#ffb52e','#d98a00','#b0142e'],['#2f7fc1','#1d5a91','#fff'],['#f7f0e6','#d8c7b4','#b0142e'],['#7b4bb3','#573083','#ffd9d3'],['#f27a3d','#c2551d','#fff']];
+const PAPER=[['#e8506a','#b92f49','#ffd23f'],['#ffb52e','#d98a00','#b0142e'],['#2f7fc1','#1d5a91','#fff'],['var(--p4)','var(--p4d)','var(--p4r)'],['#7b4bb3','#573083','#ffd9d3'],['#f27a3d','#c2551d','#fff']];
 const INK='#3a0a14',LINE=`fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"`;
 const eye=(x,k)=>k==='o'?`<circle cx="${x}" cy="73" r="8.5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="${x+(x<60?2:-2)}" cy="74" r="4.6" fill="${INK}"/><circle cx="${x+(x<60?3.6:-.4)}" cy="72" r="1.6" fill="#fff"/>`
   :k==='^'?`<path d="M${x-7} 76q7-10 14 0" ${LINE}/>`:k==='-'?`<path d="M${x-7} 73h14" ${LINE}/>`:`<path d="M${x-5*k} 67l${10*k} 6l${-10*k} 6" ${LINE}/>`;
